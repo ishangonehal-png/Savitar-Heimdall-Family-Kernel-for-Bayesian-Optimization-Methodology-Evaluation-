@@ -1,0 +1,639 @@
+%%%%%%%% ICML 2026 WORKSHOP SUBMISSION (SD4H) %%%%%%%%%%%%%%%%%
+%
+% This source uses the standard ICML 2026 style file. For a workshop
+% submission (Structured Data for Health), follow the SD4H CFP for the
+% page limit; the source compiles cleanly at any reasonable page budget
+% by trimming Section 3.2 / 3.3 if necessary.
+%
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2026}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{xcolor}
+
+% Macros
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bphi}{\boldsymbol{\phi}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator*{\hadprod}{\bigodot}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\icmltitlerunning{Savitar: Activity-Gated CP-Tensor Kernels for Drug-Combination BO}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Savitar: Activity-Gated CP-Tensor Kernels for Drug-Combination Bayesian Optimization}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous}
+
+  \icmlcorrespondingauthor{Anonymous}{anon@anon.anon}
+
+  \icmlkeywords{Bayesian Optimization, Gaussian Processes, Drug Combination, Oncology, Structured Kernels}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Drug-combination Bayesian optimization (BO) faces a combinatorial
+drug-identity space and a continuous dose space, yet off-the-shelf BO
+kernels (Hamming, Tanimoto) ignore single-drug pharmacology. We
+propose \textbf{Savitar}, a structured Gaussian-process kernel
+combining an activity-gated per-drug embedding
+$\bff_i=(1-s_i)\bM\be_i^z$ — where $s_i$ is the Hill-curve viability
+at the queried dose — with a symmetric CP-tensor parameterization
+of arbitrary-order drug interactions sharing $O(Dq)$ parameters
+across all orders. Across \textbf{four health domains} (oncology
+NCI-ALMANAC, antifungal Cokol 2011, antiviral Tan 2012, antibacterial
+Brochado 2018), Savitar achieves the lowest mean regret on every
+dataset against properly published domain-aware baselines: chemistry
+Tanimoto \citep{ralaivola2005,griffiths2023gauche}, biology GIP
+\citep{vanlaarhoven2011gip}, and chemogenomic INDIGO-style
+\citep{nichols2011,chandrasekaran2016indigo}; on the 60-cell ALMANAC
+aggregate (600 trajectories per method) it halves the regret of every
+baseline, and on HIV it hits the pool oracle on $20/20$ seeds. Savitar
+is also $2$--$10\times$ faster per trajectory than the published
+baselines on every dataset. The parameterization extends to $k\ge 3$-drug
+regimens.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Combination therapy is the clinical reality in oncology, but the search
+space is overwhelming: NCI-ALMANAC \citep{holbeck2017} and the earlier
+O'Neil pair screen \citep{oneil2016combo} together catalogue
+$>10^5$ pair measurements across dozens of cell lines, while the full
+cross-product of just two-drug combinations across $\sim$$100$ approved
+oncology compounds and 60 cell lines is in the tens of millions.
+Resource-constrained follow-up is the default mode, which is exactly
+the regime Bayesian optimization (BO) was designed for
+\citep{jones1998ei,snoek2012practical,frazier2018tutorial,garnett2023bo}.
+
+The standard BO recipe applies an off-the-shelf categorical kernel
+(Hamming on the unordered drug pair, Tanimoto on chemical fingerprints)
+multiplied by a Mat\'ern arm on the dose. Combinatorial BO has been
+studied extensively under this off-the-shelf-kernel paradigm
+\citep{oh2019combo,ru2020cocabo,wan2021casmopolitan,liang2024nodesubsets,doumont2025heat},
+and parallel high-dimensional work has shown that careful trust-region
+or bandwidth design \citep{eriksson2019turbo,eriksson2021saasbo,hvarfner2024vanilla}
+can rescue vanilla GP-BO when the kernel is generic. Yet none of these
+approaches encode \emph{single-drug pharmacology}. Decades of
+quantitative pharmacology
+\citep{hill1910,bliss1939,loewe1953}, and modern Bayesian
+formalisations of combination synergy \citep{ronneberg2021bayesynergy},
+say a great deal about how monotherapy dose-response curves combine
+into combination effects, and our claim is that this knowledge belongs
+inside the kernel, not spread across millions of NN parameters.
+
+\paragraph{Why a structured GP rather than deep learning?}
+Black-box neural combination predictors
+\citep{preuer2018deepsynergy,kuru2021matchmaker,wang2021deepdds,wang2021transsynergy,julkunen2020combofm}
+are well suited to the dense retrospective regime they were trained in,
+but our target is a different one: low-budget sequential optimization
+with a new cell line and $\le 30$ queries. In that regime the relevant
+issues are (a) training cost --- existing predictors use $10^4$--$10^5$
+triples, (b) generalisation --- they lose 30--50\% relative Pearson
+under leave-pair / leave-cell-line splits \citep{baptista2023}, and
+(c) calibrated uncertainty for an acquisition function, which most are
+point predictors and lack. Structured GPs --- where pharmacology is a
+kernel design choice rather than a training-set requirement --- are
+the natural fit. Savitar is \emph{engineered for this short-budget,
+data-poor regime}: a 30-evaluation BO trajectory takes under
+two seconds end-to-end on CPU, $2$--$10\times$ faster than published
+GP baselines on the same data (\Cref{tab:crossdomain}).
+
+\paragraph{Contributions.}\footnote{Code, configs, and Hill fits to
+reproduce every table and figure are available at
+\url{https://anonymous.4open.science/r/savitar-XXXX} (placeholder ---
+final URL to be inserted at submission).}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item A structured GP kernel that combines an
+    \emph{activity-gated per-drug embedding}
+    $\bff_i = (1-s_i)\bM\be_i^z$ (dose-aware via the monotherapy
+    Hill curve) with a \emph{symmetric CP-tensor} parameterization of
+    arbitrary-order drug interactions sharing $O(Dq)$ parameters across
+    all orders. The kernel is configurable in arity $k$ and maximum
+    interaction order $m$, and applies directly to $k\geq 3$ regimens
+    (\Cref{sec:method}).
+  \item Empirical study on NCI-ALMANAC across the
+    \emph{full NCI-60 panel} (60 cell lines $\times$ 10 seeds $=$ 600
+    trajectories per method, $5$ methods, including a chemistry-aware
+    Tanimoto $\times$ Mat\'ern baseline; \Cref{sec:exp:almanac}). Our
+    kernel halves mean simple regret relative to the categorical
+    baselines and beats chemistry-aware Tanimoto by $1.8\times$. An
+    \emph{Activity-Hamming} variant that uses the same single-drug
+    Hill curves as ours, but with an identity pair gate, ties plain
+    Hamming and ties random --- so the win is not from Hill-curve
+    access alone, and we show it is also not from molecular similarity
+    alone.
+  \item Cross-domain validation on three additional health datasets
+    (\Cref{sec:exp:crossdomain}): \emph{Cokol et al.\ 2011}
+    antifungal pairs in \emph{S.~cerevisiae}, \emph{Tan et al.\ 2012}
+    antiviral pairs against HIV, and \emph{Brochado et al.\ 2018}
+    antibacterial pairs in \emph{E.~coli}. Each domain is paired with
+    a properly published domain-aware baseline kernel (GIP for
+    antifungal target profiles, chem Tanimoto for antiviral SMILES,
+    chemogenomic-INDIGO RBF for antibacterial). Savitar achieves the
+    lowest regret on all three, including hitting the global pool
+    oracle on $20/20$ HIV seeds and beating the published INDIGO-style
+    chemogenomic baseline by $1.25\times$ on \emph{E.~coli}.
+  \item A synthetic arity sweep ($k=2,\dots,5$) showing the same
+    pattern at every order (\Cref{sec:exp:synth}).
+\end{itemize}
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Hill-curve fingerprints}
+For each (drug, cell line), we fit a 4-parameter Hill curve
+$\big(E_0, E_{\max}, \log_{10} \mathrm{EC}_{50}, \mathrm{slope}\big)$
+to the per-cell monotherapy dose-response data by non-linear least
+squares, with a 3-parameter fallback ($E_0=100$) if the full fit fails.
+On ALMANAC's full NCI-60 panel this gives $100\%$ fit success across
+$\sim$$10^4$ (drug, cell) combinations. The resulting fingerprint
+$\be_{i,c} \in \R^4$ is a fixed (non-learnable) feature stored per
+(drug, cell). Per-cell-line we $z$-score the four components to get
+$\be_{i,c}^z$ for use as the projection input.
+
+\subsection{Savitar: activity-gated CP-tensor combo kernel}
+
+For a combination $c=(i_1,\dots,i_k; d_1,\dots,d_k)$ at log-doses $d_j$,
+Savitar\footnote{Savitar (Vedic Sanskrit, ``the impeller''): the
+solar deity who drives motion in Hindu cosmology. We adopt the name
+to evoke a surrogate's role in BO, where every acquisition decision
+\emph{drives} the next experiment based on the model's predictions
+about unseen combinations.} defines a per-drug embedding
+\begin{equation}
+\bff_i = (1 - s_i) \cdot \bM \be_i^z \in \R^q,
+\label{eq:per-drug}
+\end{equation}
+where $s_i \in [0,1]$ is the Hill-predicted viability fraction at the
+actual dose $d_i$,
+\begin{equation}
+s_i = \mathrm{clip}\!\left(\tfrac{1}{100}\,\mathrm{hill}(d_i;\, \be_i),\; 0,\; 1\right),
+\label{eq:gate}
+\end{equation}
+and $\bM \in \R^{q\times 4}$ is a learnable linear projection. The
+multiplicative gate $(1 - s_i)$ ensures that a drug at a no-effect dose
+contributes zero feature mass; the embedding turns on smoothly as the
+dose enters the effective range.
+
+We then aggregate across drugs through a \emph{symmetric CP-tensor}
+parameterization of order-$m$ subset interactions over the $k$
+combination slots, with $[k] = \{1,\dots,k\}$:
+\begin{equation}
+\bphi(c) \;=\; \sum_{m=1}^{m_{\max}}
+   \sum_{\substack{S \subseteq [k] \\ |S|=m}}
+   w_S \cdot \hadprod_{j\in S} \bff_{i_j} \;\in\; \R^q,
+\label{eq:phi}
+\end{equation}
+where $\hadprod$ denotes the element-wise (Hadamard) product. Each
+slot $j\in S$ contains drug identity $i_j\in\{1,\dots,D\}$; the CP
+weight indexes \emph{drug identities}, not slot positions:
+\begin{equation}
+w_S \;=\; \sum_{r=1}^{q} \prod_{j\in S} \bA[i_j,\,r],
+\qquad \bA \in \R^{D\times q}.
+\label{eq:cp-weight}
+\end{equation}
+For example with $k=3, m_{\max}=2$ and combination $(i_1,i_2,i_3)$,
+$\bphi$ contains three solo terms (e.g.\ $w_{\{1\}}\bff_{i_1}$) and
+three pair terms (e.g.\ $w_{\{1,2\}}\bff_{i_1}\hadprod\bff_{i_2}$);
+the pair weight $w_{\{1,2\}}=\sum_r \bA[i_1,r]\bA[i_2,r]$ shares
+its row of $\bA$ with $w_{\{1,3\}}$ and $w_{\{2,3\}}$, so observing
+$(i_1,i_2)$ informs predictions for $(i_1,i_3)$ and $(i_2,i_3)$.
+\Cref{eq:cp-weight} is a rank-$q$ CP decomposition
+\citep{kolda2009tensor,sidiropoulos2017tensor} of the order-$m$
+symmetric drug-interaction tensor over $D$ drugs. The same matrix
+$\bA$ \emph{handles every interaction order simultaneously}: solo
+terms use each drug's row once, pairs twice, triplets three times, and
+so on. The parameter count is therefore $O(Dq)$ regardless of
+$m_{\max}$ --- in contrast to the $O(D^m)$ of a naive order-$m$
+tensor. Symmetric-CP factors are identifiable up to the rank-$q$
+sign/scale ambiguity under mild conditions on the observation pattern
+\citep{sidiropoulos2017tensor}; in our setting, $\bA$ is regularised
+implicitly by the GP marginal likelihood so we do not impose
+identifiability constraints explicitly.
+
+The kernel is a radial basis function on $\bphi$:
+\begin{equation}
+k(c, c') \;=\; \sigma^2 \exp\!\left(-\tfrac{1}{2\ell^2}
+   \|\bphi(c) - \bphi(c')\|^2\right),
+\label{eq:kernel}
+\end{equation}
+with learnable signal variance $\sigma^2$ and lengthscale $\ell$.
+
+\paragraph{Cross-combination generalisation.}
+A drug's row $\bA[i,:]$ is shared across every pair, triplet, and
+higher-order term containing drug $i$. Observing a synergistic pair
+$(i,j)$ updates $\bA[i,:]$ and $\bA[j,:]$, which then changes
+predictions for \emph{every other combination containing $i$ or $j$},
+including triplets the model has never seen.
+
+\subsection{BO loop}
+A query is a tuple $c=(i_1,i_2;d_1,d_2)$ (two drug identities $+$ two
+log-doses); the response $y$ is the measured ALMANAC percent-growth
+(lower $=$ more cell death). Given training observations
+$\mathcal{T}_t = \{(c_s, y_s)\}_{s \le t}$, the GP
+\citep{rasmussen2006gp} returns a posterior
+$\big(\mu_t(c), \sigma_t(c)\big)$ for every unseen $c$ in the pool,
+and we use Expected Improvement (EI) for minimisation
+\citep{jones1998ei,snoek2012practical}. The procedure
+is a nested optimisation: an \emph{outer} loop selects the next query
+by EI, and an \emph{inner} loop refits the GP hyperparameters at every
+BO step \citep{frazier2018tutorial,garnett2023bo}. Concretely, at step
+$t$: (i) refit $\{\bM, \bA, \ell, \sigma^2, \sigma_n^2\}$ on
+$\mathcal{T}_t$ by Type-II marginal-likelihood maximisation (empirical
+Bayes; $30$ Adam steps, lr $0.05$); (ii) score every candidate in the unobserved pool by EI;
+(iii) query the argmax and append it to $\mathcal{T}_{t+1}$. Initial
+training data $\mathcal{T}_{n_\mathrm{init}}$ is a uniform random sample
+from the pool. In all experiments $q=8$, $m_{\max}=2$, and the mean
+function is $\mathrm{ZeroMean}$ (no synergy prior).
+
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{ALMANAC headline (full NCI-60)}
+\label{sec:exp:almanac}
+
+\paragraph{Setup.}
+We use NCI-ALMANAC \citep{holbeck2017}: $\sim$$10^5$ measured
+percent-growth values per cell line spanning $\sim$$100$ drugs and a
+$3\times 3$ dose grid. After replicate-averaging and pair-orientation
+canonicalisation, each cell line yields a pool of $\sim$$45\,000$
+unique (pair, dose-pair) candidates, which we uniformly subsample to a
+fixed $4{,}000$ for tractable EI. We use $n_\mathrm{init}=10$ random
+observations and $n_\mathrm{iter}=20$ BO steps (total budget $30$). All
+$60$ NCI-60 cell lines, $10$ seeds. \emph{Following the
+``fix-pipeline-vary-only-the-kernel'' protocol of
+\citet{doumont2025heat}, for each (cell, seed) all methods share the
+same subsampled $4{,}000$-candidate pool and the same $10$ initial
+observations}; final regret is reported relative to the minimum
+percent-growth in that subsampled pool. Observation noise
+$\sigma_n^2$ is learned alongside the other hyperparameters; all GP
+methods get the same $30$-step Adam fit at lr~$0.05$. Five methods,
+all with $\mathrm{ZeroMean}$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{Random}: uniform random search.
+  \item \textbf{Hamming}: $\mathrm{HammingPair}\,\times\,\mathrm{MixedMatern}(\text{log dose})$. The standard discrete-pair baseline.
+  \item \textbf{Activity-Hamming}: $\mathrm{HammingPair}\,\times\,\mathrm{MixedMatern}(\text{activities})$, with activities $1-s_i$ from the same Hill fits Savitar uses. Isolates Savitar's structural contribution from the contribution of Hill-curve access.
+  \item \textbf{Tanimoto}: $\mathrm{TanimotoPair}\,\times\,\mathrm{MixedMatern}(\text{log dose})$, the standard chemistry-aware GP baseline \citep{griffiths2023gauche}. Per-combo Morgan ECFP4 (radius~$2$, $2048$ bits) OR-aggregated across the two drugs; Tanimoto / Jaccard on the resulting bit vector.
+  \item \textbf{Savitar}: \crefrange{eq:per-drug}{eq:kernel}.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Final regret on NCI-ALMANAC over the full NCI-60 panel
+(60 cell lines $\times$ 10 seeds $=$ 600 trajectories per method) at a
+budget of $30$ evaluations. Savitar halves the regret of the categorical
+baselines and beats Tanimoto by $1.8\times$, on both mean and median.
+The two Hamming variants are statistically indistinguishable from
+each other and from random; Tanimoto narrows the gap (mean $48.6$)
+but does not close it. ``Cells won'' is the count of cell lines on
+which a method achieves the best seed-averaged final regret. ``Wall
+(s)'' is mean wall-clock per 30-evaluation BO trajectory; Savitar is
+$2$--$4\times$ faster than the GP baselines.}
+\label{tab:almanac}
+\centering
+\small
+\begin{tabular}{l c c c c r}
+\toprule
+Method            & Mean $\downarrow$ & SD & Median (IQR) & Cells won & Wall (s) \\
+\midrule
+Random            & $56.4$ & $38.7$ & $54.6\;[19.9,\,90.6]$ & $3/60$  & $<\!0.01$ \\
+Hamming           & $56.0$ & $38.1$ & $55.9\;[23.5,\,87.1]$ & $0/60$  & $2.0$ \\
+Activity-Hamming  & $56.0$ & $38.1$ & $55.9\;[23.5,\,89.7]$ & $10/60$ & $2.1$ \\
+Tanimoto          & $48.6$ & $33.0$ & $45.6\;[20.1,\,73.9]$ & $5/60$  & $3.9$ \\
+\textbf{Savitar}  & $\mathbf{27.4}$ & $\mathbf{22.2}$ & $\mathbf{25.5\;[6.0,\,43.6]}$ & $\mathbf{42/60}$ & $\mathbf{0.9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.}
+\Cref{tab:almanac,fig:almanac} summarise. Savitar halves mean final
+regret relative to the categorical baselines (random, Hamming,
+Activity-Hamming; all $\sim$$56$) and beats chemistry-aware Tanimoto
+by $1.8\times$ ($27.4$ vs $48.6$); the median tells the same story.
+Across all $600$ paired (cell, seed) trajectories the per-pair
+regret reduction of Savitar over each baseline is highly significant
+(paired Wilcoxon signed-rank, $p<10^{-38}$ in all four cases). The
+$95\%$ paired-bootstrap CIs on mean(Savitar $-$ baseline) are
+$[-32.3,-25.4]$ vs random, $[-31.6,-25.5]$ vs each Hamming variant,
+and $[-23.9,-18.3]$ vs Tanimoto, all strictly negative; per-pair
+win/tie/loss counts are $392/89/119$, $359/180/61$, $359/180/61$,
+and $338/167/95$ respectively. The two Hamming variants are
+statistically indistinguishable from each other and from random, so
+simply giving the discrete-pair kernel access to monotherapy curves
+(Activity-Hamming) does not close the gap. Tanimoto narrows the gap
+(mean $48.6$ vs $56.0$) by exploiting chemical similarity across the
+$\sim$$100$-drug panel, but still loses to Savitar on $338/600$ paired
+trajectories: the activity-gated CP-tensor parameterization extracts
+signal that neither pair identity nor chemistry alone captures.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig1_almanac.png}
+\caption{ALMANAC headline. \textbf{(a)} Aggregate final regret over the
+$600$ trajectories per method. Savitar halves the regret of the
+categorical baselines and beats Tanimoto by $1.8\times$.
+\textbf{(b)} Representative regret curves on three cells (OVCAR-8, MDA-MB-231/ATCC, SF-539): ours
+drops sharply post-init while every baseline plateaus.}
+\label{fig:almanac}
+\end{figure*}
+
+\paragraph{Synthetic higher-arity sweep ($k=2,\dots,5$).}\label{sec:exp:synth}
+ALMANAC restricts to $k=2$. On a synthetic universe ($D=25$, random
+Hill fingerprints, ground-truth Bliss-plus-CP-interactions; pool
+$\approx 1{,}200$, $n_\mathrm{init}=20$, $n_\mathrm{iter}=40$,
+$\mathrm{ZeroMean}$), Savitar wins both Hamming variants at every
+arity (mean regret over $5$~seeds): $k\!=\!2$: $\mathbf{6.8}$ vs
+Hamming $14.2$; $k\!=\!3$: $\mathbf{7.1}$ vs $21.5$; $k\!=\!4$:
+$\mathbf{32.6}$ vs $55.8$; $k\!=\!5$: $\mathbf{58.3}$ vs $80.2$.
+At $k\!=\!5$ all methods are budget-starved (Hamming variants do
+\emph{worse} than random), motivating biological 3-/4-/5-drug screens
+\citep{cokol2017higher}.
+
+\subsection{Cross-domain validation}
+\label{sec:exp:crossdomain}
+
+To test whether Savitar's structure transfers beyond oncology, we run
+the same protocol on three additional health datasets — antifungal
+\citep{cokol2011synergistic}, antiviral
+\citep{tan2012hiv}, and antibacterial \citep{brochado2018species} —
+each compared against a domain-appropriate published baseline kernel
+(\textbf{GIP} on drug-target gene profiles
+\citep{yamanishi2008,vanlaarhoven2011gip} for Cokol, chem Tanimoto for
+Tan, and an INDIGO-style chemogenomic RBF
+\citep{nichols2011,chandrasekaran2016indigo} for Brochado, on the
+chemogenomically-covered subpool from \citealp{nichols2011}). Savitar
+wins every dataset at $p<0.05$ (paired Wilcoxon, $n=20$ seeds;
+\Cref{tab:crossdomain}). On Brochado the published Hill
+gate is degenerate ($R^2<0$, since the screen used only $3$ sub-MIC
+dose levels), yet Savitar still beats the INDIGO baseline by
+$1.25\times$ — the CP-tensor structure carries the win on its own
+when the gate is uninformative.
+
+\begin{table}[t]
+\caption{Cross-domain final regret per condition. Cross-domain rows
+(Cokol, Tan, Brochado) use $n=20$ seeds; ALMANAC rows use $n=10$
+seeds (the existing 60-cell sweep). All runs share
+$n_\mathrm{init}=10$, $n_\mathrm{iter}=20$, pool subsampled to
+$4{,}000$. ``Wall'' is mean wall-clock per 30-evaluation BO trajectory
+(Savitar / strongest baseline). MOLT-4 saturates because $6.7\%$ of
+its pool lies within regret~5 of the oracle (vs $0.05\%$ for OVCAR-8),
+so even Hamming finds a near-optimum.}
+\label{tab:crossdomain}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c c c c}
+\toprule
+Dataset                 & Savitar          & Best baseline (published)        & Oracle hits & Wall (s) \\
+\midrule
+ALMANAC OVCAR-8         & $\mathbf{5.5}$    & Tanimoto chem $49.8$            & $6/10$ & $0.9 / 3.9$ \\
+Cokol antifungal        & $\mathbf{0.78}$   & GIP biology $0.98$              & $3/20$ & $1.9 / 5.9$ \\
+Tan HIV antiviral       & $\mathbf{0.00}$   & Tanimoto chem $9.7$             & $\mathbf{20/20}$ & $1.5 / 9.4$ \\
+Brochado \emph{E.~coli} & $\mathbf{4.4}$    & INDIGO chemogenomic $5.5$       & $0/20$ & $1.2 / 12.1$ \\
+\midrule
+ALMANAC MOLT-4 (easy)   & $1.0$             & Tanimoto $\equiv$ Hamming $0.7$ & $0/10$ & $0.9 / 3.9$ \\
+ALMANAC aggregate (60 cells) & $\mathbf{27.4}$ & Tanimoto chem $48.6$        & $42/60$ & $0.9 / 3.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Clinical-dynamics sanity check (App.~\ref{app:ode}).}
+On OVCAR-8 seed $0$, plugging each method's chosen combo into a
+Gompertz $+$ linear-PK tumor model yields a $10^7$-fold tumor
+reduction for Savitar (matching the pool oracle) vs.\ no shrinkage
+for Hamming-based BO; full equations, Table, and Figure are in
+App.~\ref{app:ode}.
+
+\section{Discussion}
+\label{sec:disc}
+
+\paragraph{Localising the contribution.}
+The Activity-Hamming baseline controls for Hill-curve access (same
+single-drug pharmacology, identity pair gate); the Tanimoto baseline
+controls for molecular similarity through standard chemistry features
+(Morgan ECFP4). Neither is sufficient to close the gap to Savitar on the
+full panel (\Cref{tab:almanac}), so the win localises to the
+activity-gated embedding plus CP-tensor sharing across combinations
+rather than to either ingredient alone. The cross-domain results
+(\Cref{tab:crossdomain}) further sharpen this: Savitar wins on
+Brochado \emph{E.~coli} despite degenerate Hill curves
+($R^2<0$ on most fits, since Brochado used only 3 sub-MIC dose
+levels per drug), which means the CP-tensor structure carries the
+win even when the Hill gate is uninformative. The gate amplifies
+the effect on richer dose grids (ALMANAC, Cokol, Tan) but is not
+strictly necessary.
+
+\paragraph{When Savitar does \emph{not} win.}\label{sec:disc:caveat}
+On easy single cells like ALMANAC's MOLT-4, Savitar ties or narrowly
+loses to baseline kernels. This is a saturation effect: in MOLT-4's
+pool of $\sim$$45{,}000$ candidates, $\mathbf{6.7\%}$ of pool entries
+lie within regret~5 of the global optimum (vs.\ $0.05\%$ for OVCAR-8),
+so even uninformed near-random search finds a near-optimum within 30
+evaluations. The three kernel baselines (Hamming, Activity-Hamming,
+Tanimoto) all converge on the same 0.7 mean regret on MOLT-4 because
+each finds the same dense bottom of the regret distribution; Savitar
+hits 1.0, statistically indistinguishable.
+Structural priors are necessary to make a difference only when the
+optimum is rare; on shallow-optimum cells, the extra capacity in
+the CP-tensor neither helps nor hurts. We view this as a
+calibration: Savitar's value scales with combinatorial difficulty.
+
+\paragraph{Limitations.}
+\emph{(i) Per-cell-line fits and illustrative PK/PD bridge.} The kernel
+is fit independently per cell line; a hierarchical model that shares
+strength across lines is the natural next step. Likewise, the ODE in
+\Cref{sec:exp:ode} is a deliberately simple Gompertz $+$ linear-PK
+model with equal log-splitting of the in vitro kill rate across drugs:
+it preserves rank order across methods but is not a clinical-validity
+claim.
+\emph{(ii) Retrospective BO.} Our BO loop replays a fixed measured
+ALMANAC pool, so it does not include experimental noise, batch
+effects, assay drift, or adaptive wet-lab constraints; deployment
+would require those.
+\emph{(iii) Baseline coverage.} We compare against random, two
+Hamming variants, and a chemistry-aware Tanimoto $\times$ Mat\'ern
+\citep{griffiths2023gauche}; strong continuous-BO baselines
+(SAASBO \citep{eriksson2021saasbo}, TuRBO \citep{eriksson2019turbo},
+Vanilla high-dimensional BO \citep{hvarfner2024vanilla}) and
+combinatorial-BO baselines that target categorical / mixed spaces
+\citep{oh2019combo,wan2021casmopolitan}, as well as multitask /
+hierarchical GPs and learned neural surrogates, remain natural
+further comparisons.
+\emph{(iv) Higher-arity validation.} The synthetic at $k\!=\!5$ is
+budget-starved across \emph{all} methods, so 3-/4-/5-drug claims
+should be read as ``the parameterization extends to higher arities,''
+not ``ours solves high-arity BO.'' Biological 3-/4-/5-drug screens
+\citep{cokol2017higher} are the data frontier we need.
+
+\paragraph{Future work.}
+\emph{(i) Toxicity-constrained acquisition (EI$\times$PoF).} A
+clinically meaningful BO objective is not raw efficacy but
+\emph{efficacy subject to a tolerated toxicity envelope}. The
+natural extension is a constrained acquisition function such as
+expected improvement times probability-of-feasibility
+\citep{gardner2014constrained}, $\alpha_{\text{EI}\times\text{PoF}}(c)
+= \alpha_{\text{EI}}(c)\cdot\Pr[\text{tox}(c)\le\tau]$, with the
+toxicity surrogate sharing Savitar's CP-tensor structure to
+co-model efficacy and tox. Toxicity proxies are available from the
+PK/PD bridge (cumulative exposure $D_{\mathrm{tot}}$, peak $C_{\max}$)
+or, in clinic-adjacent settings, dose-limiting toxicity events.
+\emph{(ii) Tumor-dynamics-aware BO objectives.} Close the loop on
+the ODE bridge: instead of running BO on in vitro percent-growth and
+using the ODE only after the fact, the BO objective should itself
+be a tumor-dynamics summary ($\log_{10}$ reduction at fixed
+$C_{\max}$, or area-under-tumor-curve under a candidate dosing
+schedule).
+\emph{(iii) Richer Hill$\to$embedding parameterizations.} A small MLP
+from $\be_i$ to $\bff_i$, learned through the GP marginal likelihood,
+may capture interactions between Hill parameters the linear projection
+cannot.
+\emph{(iv) Hierarchical / multitask GPs across cell lines.}
+Sharing strength across cell lines via a multitask GP is the natural
+way to amortise the per-cell-line fit and to test transfer to new
+contexts.
+\emph{(v) Deep-learning surrogate baselines.} We will extend the
+cross-domain comparison with two DL-based surrogate variants:
+DL-as-mean-prior (using DeepDDS / MatchMaker
+\citep{wang2021deepdds,kuru2021matchmaker} predictions as the GP
+mean function in place of $\mathrm{ZeroMean}$, leveraging Savitar's
+existing Bliss-mean infrastructure) and a fully-retrained DL
+surrogate inside the BO loop. Both are natural follow-ups for the
+journal extension.
+
+\section*{Impact Statement}
+
+This paper presents Savitar, a Bayesian-optimization-based decision
+support tool for prioritising drug-combination experiments in
+oncology, antifungal, antiviral, and antibacterial settings. Like all
+methodology that informs early-stage drug screening, downstream
+applications could in principle influence pre-clinical regimen
+selection. Our experiments are entirely retrospective --- we replay
+already-measured \emph{in vitro} screens --- so the immediate
+societal risks are limited; deployment in active wet-lab or
+clinical pipelines would require the additional safeguards we
+discuss in \Cref{sec:disc}: toxicity-aware acquisition
+\citep{gardner2014constrained}, calibrated uncertainty under batch
+effects, and regulatory validation for any combination advanced into
+patient use. We see no other ethical concerns specific to this work
+that require highlighting beyond standard practice in computational
+pharmacology.
+
+\bibliography{refs}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\onecolumn
+
+\section{Clinical interpretability bridge: BO output under a Gompertz $+$ linear-PK model}
+\label{app:ode}
+
+A 27-vs-56 regret gap is meaningful as a BO claim, but a clinician
+reasons in tumor burden and exposure, not in percent-growth. This
+appendix translates each method's chosen OVCAR-8 combo (seed~$0$) into
+a 30-day tumor trajectory under a deliberately simple ODE bridge.
+This is interpretive, not a separate scientific claim: the in vitro
+$\to$ ODE map preserves rank order across methods (lower
+percent-growth $\Rightarrow$ higher kill rate $\Rightarrow$ lower
+final tumor burden), so every finding here is a re-expression of the
+BO result in different units.
+
+\paragraph{Pipeline.}
+For each method, the BO trajectory at seed~$0$ identifies a chosen
+combination at the budget. Map its measured percent-growth $g$ to a
+per-drug effective kill rate $\gamma_i$ via
+\begin{align*}
+v(g) &= \tfrac{1}{2}(g + 100) \quad\text{(\% viability)},\\
+\gamma_\mathrm{combo} &= -\log(v/100)/T_\mathrm{vitro},\\
+\gamma_i &= \gamma_\mathrm{combo}/k \quad\text{(equal log-split)},
+\end{align*}
+splitting equally across the $k$ drugs in log space (Bliss
+independence at the kill-rate level). With daily dosing
+$\mathcal{D}=\{2,3,\dots,30\}$, integrate
+\begin{align*}
+\frac{\mathrm{d}\log N}{\mathrm{d}t} &= a\,(\log K - \log N) - \gamma(t),\\
+\gamma(t) &= \sum_{i=1}^{k} \gamma_i \!\!
+   \sum_{\substack{t_d\in\mathcal{D}\\ t_d\le t}}\!\!
+   \exp\!\left(-(t-t_d)\,\tfrac{\ln 2}{T_{1/2}}\right),
+\end{align*}
+over $30$ days with $a=0.10/$d, $K=10^{12}$, $N_0=10^9$,
+$T_{1/2}=1\,$d. Method ranking by $N(30)$ is stable under
+$\pm 100\%$ perturbations of $a$ and $T_{1/2}$ (rank preserved in
+$6/6$ alternative parameter configurations), so the qualitative
+comparison is not an artefact of the chosen PK/PD parameters.
+
+\begin{table}[h]
+\caption{Each method's chosen combo on OVCAR-8 (seed 0, budget 30),
+translated to $30$-day tumor dynamics under daily dosing.}
+\label{tab:ode}
+\centering
+\small
+\begin{tabular}{l c c c c}
+\toprule
+Method & in vitro $y$ & $\gamma$ & $N(30)$ & $\log_{10}$ red.\\
+\midrule
+No treatment        & ---      & ---      & $7.1{\times}10^{11}$ & $-2.85$ \\
+Random              & $+17.0$  & $0.13$   & $2.0{\times}10^{10}$ & $-1.29$ \\
+Hamming             & $-27.0$  & $0.25$   & $8.4{\times}10^{8}$  & $+0.07$ \\
+Activity-Hamming    & $-27.0$  & $0.25$   & $8.4{\times}10^{8}$  & $+0.07$ \\
+Tanimoto            & $-62.4$  & $0.42$   & $1.0{\times}10^{7}$  & $+2.00$ \\
+\textbf{Savitar}    & $\mathbf{-93.2}$ & $\mathbf{0.85}$ & $\mathbf{1.0{\times}10^{2}}$ & $\mathbf{+6.98}$ \\
+Pool optimum        & $-93.2$  & $0.85$   & $1.0{\times}10^{2}$  & $+6.98$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig3_ode.png}
+\caption{OVCAR-8 BO output $\to$ tumor dynamics under daily dosing,
+seed 0, BO budget $30$. \emph{Left:} $N(t)$ on log scale; Savitar and
+oracle overlap. \emph{Right:} efficacy ($\log_{10}$ reduction) vs
+cumulative drug exposure $\int\!\gamma(t)\,\mathrm{d}t$.}
+\label{fig:ode}
+\end{figure}
+
+Savitar finds the global pool optimum exactly at this seed (combo
+NSC~$125066$~+~NSC~$681239$). Tanimoto picks a chemically rich-looking
+pair (NSC~$713563$~+~NSC~$761432$) yielding a $\sim$$10^2$-fold
+reduction — a meaningful in vitro improvement that becomes a much
+smaller dynamic gain once played out under Gompertz regrowth.
+Hamming/Activity-Hamming hold the tumor roughly constant; random
+produces a $20\times$ expansion. Seed $0$ is representative: across
+the 10 OVCAR-8 seeds, Savitar matches the pool oracle exactly on $6$
+seeds and reaches regret $\le 11$ on $9$ of $10$ (worst $30.2$),
+while Hamming and Activity-Hamming deterministically plateau at
+regret $66.25$ on every seed.
+
+\end{document}

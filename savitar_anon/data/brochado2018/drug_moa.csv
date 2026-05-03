@@ -1,0 +1,79 @@
+Drug,Category,Process,Use,Code
+Oxacillin,beta-lactam,cell wall,antibiotic,OXA
+Cefotaxime,beta-lactam,cell wall,antibiotic,CTX
+Cefaclor,beta-lactam,cell wall,antibiotic,CEC
+Cefsulodin,beta-lactam,cell wall,antibiotic,CFS
+Piperacillin,beta-lactam,cell wall,antibiotic,PIP
+Penicillin G,beta-lactam,cell wall,antibiotic,PEN
+Imipenem,beta-lactam,cell wall,antibiotic,IPM
+Mecillinam,beta-lactam,cell wall,antibiotic,MEC
+Aztreonam,beta-lactam,cell wall,antibiotic,ATM
+Cephalexin,beta-lactam,cell wall,antibiotic,LEX
+A22,other cell wall,cell wall,research used drug,A22
+Cycloserine D,other cell wall,cell wall,antibiotic,DCS
+Teicoplanin,other cell wall,cell wall,antibiotic,TEC
+Bacitracin,other cell wall,cell wall,antibiotic,BAC
+Fosfomycin,other cell wall,cell wall,antibiotic,FOF
+Metronidazole,other DNA,DNA,antibiotic,MTZ
+Clofazimine,other DNA,DNA,antibiotic,CLO
+Doxorubicin,other DNA,DNA,human-targeted drug,DXR
+Mitomycin C,other DNA,DNA,research used drug,MMC
+Rifampicin,RNA polymerase,DNA,antibiotic,RIF
+Ciprofloxacin,quinolones,DNA,antibiotic,CIP
+Novobiocin,quinolones,DNA,antibiotic,NVB
+Levofloxacin,DNA gyrase,DNA,antibiotic,LCX
+Trimethoprim,folic acid biosynthesis,DNA,antibiotic,TMP
+Sulfamonomethoxine,folic acid biosynthesis,DNA,antibiotic,SMM
+Nitrofurantoin,multiple,DNA,antibiotic,NIT
+Bleomycin,multiple,DNA,human-targeted drug,BLM
+Polymyxin B,LPS,membrane,antibiotic,PMB
+Chlorhexidine,LPS,membrane,antiseptic,CHG
+Benzalkonium,other membrane,membrane,antiseptic,BZK
+EGCG,fatty acid biosynthesis,membrane,food additive,EGCG
+Cerulenin,fatty acid biosynthesis,membrane,anti-infective,CER
+Nisin,PMF,PMF,antibiotic,NSN
+Daptomycin,PMF,PMF,antibiotic,DAP
+CCCP,PMF,PMF,research used drug,CCCP
+Nonactin,PMF,PMF,antibiotic,NON
+Paraquat,oxidative stress,oxidative stress,research used drug,PQ
+Fusidic acid,other protein synthesis inhibitor,protein synthesis inhibitor,antibiotic,FUS
+Puromycin,other protein synthesis inhibitor,protein synthesis inhibitor,antibiotic,PUR
+Chloramphenicol,other protein synthesis inhibitor,protein synthesis inhibitor,antibiotic,CHL
+Linezolid,other protein synthesis inhibitor,protein synthesis inhibitor,antibiotic,LZD
+Clindamycin,other protein synthesis inhibitor,protein synthesis inhibitor,antibiotic,CLI
+Doxycycline,tetracycline,protein synthesis inhibitor,antibiotic,DOX
+Minocycline,tetracycline,protein synthesis inhibitor,antibiotic,MIN
+Tigecycline,tetracycline,protein synthesis inhibitor,antibiotic,TGC
+Spectinomycin,aminoglycoside,protein synthesis inhibitor,antibiotic,SPT
+Amikacin,aminoglycoside,protein synthesis inhibitor,antibiotic,AMK
+Tobramycin,aminoglycoside,protein synthesis inhibitor,antibiotic,TOB
+Spiramycin,macrolide,protein synthesis inhibitor,antibiotic,SPM
+Erythromycin,macrolide,protein synthesis inhibitor,antibiotic,ERI
+Clarithromycin,macrolide,protein synthesis inhibitor,antibiotic,CLR
+Caffeine,food additive,human,food additive,CAF
+Vanillin,food additive,human,food additive,VNL
+Reserpine,human drug,human,human-targeted drug,RSP
+Procaine,human drug,human,human-targeted drug,PRC
+Theophylline,human drug,human,human-targeted drug,TPH
+Loperamide,human drug,human,human-targeted drug,LOP
+Verapamil,human drug,human,human-targeted drug,VPM
+PMS,oxidative stress,oxidative stress,research used drug,PMS
+Pyocyanin,oxidative stress,oxidative stress,research used drug,PYO
+Pseudomonic acid,oxidative stress,oxidative stress,research used drug,PSA
+Meropenem,beta-lactam,cell wall,antibiotic,MEM
+Colistin,LPS,membrane,antibiotic,CST
+Flucytosine,antifungal,human,anti-infective,5FC
+CHIR-90,LPS,membrane,research used drug,CHIR90
+Triclosan,other membrane,membrane,anti-infective,TRI
+Gentamicin,aminoglycoside,protein synthesis inhibitor,antibiotic,GEN
+Azithromycin,macrolide,protein synthesis inhibitor,antibiotic,AZM
+Curcumin,food additive,human,food additive,CCM
+Berberine,food additive,human,food additive,BBR
+Metformin,human drug,human,human-targeted drug,MF
+Phenformin,human drug,human,research used drug,PHM
+Streptozotocin,human drug,human,human-targeted drug,STZ
+Diclofenac,human drug,human,human-targeted drug,DIC
+Acetylsalisylic acid,human drug,human,human-targeted drug,ASA
+Ciclopirox,human drug,human,human-targeted drug,CPO
+Moxifloxacin,quinolones,DNA,antibiotic,MXF
+Phleomycin,multiple,DNA,human-targeted drug,PLM

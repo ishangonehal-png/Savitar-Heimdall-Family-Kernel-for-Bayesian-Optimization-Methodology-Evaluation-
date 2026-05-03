@@ -1,0 +1,134 @@
+drug_code,smiles,source
+4-Chloro-N-2-morpholin-4-yl-ethyl-benzamide,,pubchem_name
+Acetamide,CC(=O)N,pubchem_name
+Actarit,CC(=O)NC1=CC=C(C=C1)CC(=O)O,pubchem_name
+Adrenaline,CNCC(C1=CC(=C(C=C1)O)O)O,pubchem_name
+Adrenaline bitartrate,CNCC(C1=CC(=C(C=C1)O)O)O.C(C(C(=O)O)O)(C(=O)O)O,pubchem_name
+Alendronate,C(CC(O)(P(=O)(O)O)P(=O)(O)O)CN,pubchem_name
+Alrestatin,C1=CC2=C3C(=C1)C(=O)N(C(=O)C3=CC=C2)CC(=O)O,pubchem_name
+Amitriptyline hydrochloride,CN(C)CCC=C1C2=CC=CC=C2CCC3=CC=CC=C31.Cl,pubchem_name
+Amlexanox,CC(C)C1=CC2=C(C=C1)OC3=NC(=C(C=C3C2=O)C(=O)O)N,pubchem_name
+Andrenaline,,pubchem_name
+Anethole,CC=CC1=CC=C(C=C1)OC,pubchem_name
+Ascorbic acid,C(C(C1C(=C(C(=O)O1)O)O)O)O,pubchem_name
+Atracurium besylate,C[N+]1(CCC2=CC(=C(C=C2C1CC3=CC(=C(C=C3)OC)OC)OC)OC)CCC(=O)OCCCCCOC(=O)CC[N+]4(CCC5=CC(=C(C=C5C4CC6=CC(=C(C=C6)OC)OC)OC)OC)C.C1=CC=C(C=C1)S(=O)(=O)[O-].C1=CC=C(C=C1)S(=O)(=O)[O-],pubchem_name
+Bacampicillin,CCOC(=O)OC(C)OC(=O)C1C(SC2N1C(=O)C2NC(=O)C(C3=CC=CC=C3)N)(C)C,pubchem_name
+Benzbromarone,CCC1=C(C2=CC=CC=C2O1)C(=O)C3=CC(=C(C(=C3)Br)O)Br,pubchem_name
+Benzydamine,CN(C)CCCOC1=NN(C2=CC=CC=C21)CC3=CC=CC=C3,pubchem_name
+Benzylimidazole,C1=CC=C(C=C1)CN2C=CN=C2,pubchem_name
+Betaine,C[N+](C)(C)CC(=O)[O-],pubchem_name
+Betamethasone,CC1CC2C3CCC4=CC(=O)C=CC4(C3(C(CC2(C1(C(=O)CO)O)C)O)F)C,pubchem_name
+Betamethasonemethasone,,pubchem_name
+Bithionate,,pubchem_name
+Busulfan,CS(=O)(=O)OCCCCOS(=O)(=O)C,pubchem_name
+Capobenic acid,COC1=CC(=CC(=C1OC)OC)C(=O)NCCCCCC(=O)O,pubchem_name
+Capreomycin sulfate,CC1C(=O)NC(C(=O)NC(=CNC(=O)N)C(=O)NC(C(=O)NCC(C(=O)N1)N)C2CCN=C(N2)N)CNC(=O)CC(CCCN)N.C1CN=C(NC1C2C(=O)NCC(C(=O)NC(C(=O)NC(C(=O)NC(=CNC(=O)N)C(=O)N2)CNC(=O)CC(CCCN)N)CO)N)N.OS(=O)(=O)O.OS(=O)(=O)O,pubchem_name
+Carbadox,COC(=O)NN=CC1=[N+](C2=CC=CC=C2[N+](=C1)[O-])[O-],pubchem_name
+Carprofen,CC(C1=CC2=C(C=C1)C3=C(N2)C=CC(=C3)Cl)C(=O)O,pubchem_name
+Cefazolin,CC1=NN=C(S1)SCC2=C(N3C(C(C3=O)NC(=O)CN4C=NN=N4)SC2)C(=O)O,pubchem_name
+Cetirizine,C1CN(CCN1CCOCC(=O)O)C(C2=CC=CC=C2)C3=CC=C(C=C3)Cl,pubchem_name
+Chloromadinone acetate,CC(=O)C1(CCC2C1(CCC3C2C=C(C4=CC(=O)CCC34C)Cl)C)OC(=O)C,pubchem_name
+Chlorotrianisene,COC1=CC=C(C=C1)C(=C(C2=CC=C(C=C2)OC)Cl)C3=CC=C(C=C3)OC,pubchem_name
+Climbazole,CC(C)(C)C(=O)C(N1C=CN=C1)OC2=CC=C(C=C2)Cl,pubchem_name
+Clobetasol propionate,CCC(=O)OC1(C(CC2C1(CC(C3(C2CCC4=CC(=O)C=CC43C)F)O)C)C)C(=O)CCl,pubchem_name
+Clodronat disodium,,pubchem_name
+Clodronate disodium,C(P(=O)(O)[O-])(P(=O)(O)[O-])(Cl)Cl.O.O.O.O.[Na+].[Na+],pubchem_name
+Closantel,CC1=CC(=C(C=C1NC(=O)C2=C(C(=CC(=C2)I)I)O)Cl)C(C#N)C3=CC=C(C=C3)Cl,pubchem_name
+Colforsin,CC(=O)OC1C(C2C(CCC(C2(C3(C1(OC(CC3=O)(C)C=C)C)O)C)O)(C)C)O,pubchem_name
+Cromolyn,C1=CC2=C(C(=C1)OCC(COC3=CC=CC4=C3C(=O)C=C(O4)C(=O)O)O)C(=O)C=C(O2)C(=O)O,pubchem_name
+Cyclizine,CN1CCN(CC1)C(C2=CC=CC=C2)C3=CC=CC=C3,pubchem_name
+Cyproterone acetate,CC(=O)C1(CCC2C1(CCC3C2C=C(C4=CC(=O)C5CC5C34C)Cl)C)OC(=O)C,pubchem_name
+Danthron,C1=CC2=C(C(=C1)O)C(=O)C3=C(C2=O)C=CC=C3O,pubchem_name
+Dantrolene sodium,C1C(=NC(=O)N1N=CC2=CC=C(O2)C3=CC=C(C=C3)[N+](=O)[O-])[O-].[Na+],pubchem_name
+Debrisoquin,C1CN(CC2=CC=CC=C21)C(=N)N,pubchem_name
+Decamethonium,C[N+](C)(C)CCCCCCCCCC[N+](C)(C)C,pubchem_name
+Decoquinate,CCCCCCCCCCOC1=C(C=C2C(=C1)C(=O)C(=CN2)C(=O)OCC)OCC,pubchem_name
+Desloratadine,C1CC2=C(C=CC(=C2)Cl)C(=C3CCNCC3)C4=C1C=CC=N4,pubchem_name
+Desoxycorticosterone acetate,CC(=O)OCC(=O)C1CCC2C1(CCC3C2CCC4=CC(=O)CCC34C)C,pubchem_name
+Dextromethorphan,CN1CCC23CCCCC2C1CC4=C3C=C(C=C4)OC,pubchem_name
+Diazepam,CN1C(=O)CN=C(C2=C1C=CC(=C2)Cl)C3=CC=CC=C3,pubchem_name
+Diclazuril,C1=CC(=CC=C1C(C#N)C2=C(C=C(C=C2Cl)N3C(=O)NC(=O)C=N3)Cl)Cl,pubchem_name
+Diclofenac,C1=CC=C(C(=C1)CC(=O)O)NC2=C(C=CC=C2Cl)Cl,pubchem_name
+Dicumarol,C1=CC=C2C(=C1)C(=C(C(=O)O2)CC3=C(C4=CC=CC=C4OC3=O)O)O,pubchem_name
+Diethylstilbestrol,CCC(=C(CC)C1=CC=C(C=C1)O)C2=CC=C(C=C2)O,pubchem_name
+Diflorasone diacetate,CC1CC2C3CC(C4=CC(=O)C=CC4(C3(C(CC2(C1(C(=O)COC(=O)C)OC(=O)C)C)O)F)C)F,pubchem_name
+Docebenone,CC1=C(C(=O)C(=C(C1=O)C)CCCCC#CCCCC#CCO)C,pubchem_name
+Docosanol,CCCCCCCCCCCCCCCCCCCCCCO,pubchem_name
+Dofetilide,CN(CCC1=CC=C(C=C1)NS(=O)(=O)C)CCOC2=CC=C(C=C2)NS(=O)(=O)C,pubchem_name
+Dopamine,C1=CC(=C(C=C1CCN)O)O,pubchem_name
+Doxapram,CCN1CC(C(C1=O)(C2=CC=CC=C2)C3=CC=CC=C3)CCN4CCOCC4,pubchem_name
+Edrophonium chloride,CC[N+](C)(C)C1=CC(=CC=C1)O.[Cl-],pubchem_name
+Ethisterone,CC12CCC(=O)C=C1CCC3C2CCC4(C3CCC4(C#C)O)C,pubchem_name
+Etidronate,CC(O)(P(=O)(O)O)P(=O)(O)O,pubchem_name
+Famotidine,C1=C(N=C(S1)N=C(N)N)CSCCC(=NS(=O)(=O)N)N,pubchem_name
+Fasudil,C1CNCCN(C1)S(=O)(=O)C2=CC=CC3=C2C=CN=C3,pubchem_name
+Fenspiride,C1CN(CCC12CNC(=O)O2)CCC3=CC=CC=C3,pubchem_name
+Galanthamine,CN1CCC23C=CC(CC2OC4=C(C=CC(=C34)C1)OC)O,pubchem_name
+Gentamycin sulfate,,pubchem_name
+Glimepiride,CCC1=C(CN(C1=O)C(=O)NCCC2=CC=C(C=C2)S(=O)(=O)NC(=O)NC3CCC(CC3)C)C,pubchem_name
+Ibandronate,CCCCCN(C)CCC(O)(P(=O)(O)O)P(=O)(O)O,pubchem_name
+Ibudilast,CC(C)C1=NN2C=CC=CC2=C1C(=O)C(C)C,pubchem_name
+Ibudilate,,pubchem_name
+Ibuprofen,CC(C)CC1=CC=C(C=C1)C(C)C(=O)O,pubchem_name
+Imatinib,CC1=C(C=C(C=C1)NC(=O)C2=CC=C(C=C2)CN3CCN(CC3)C)NC4=NC=CC(=N4)C5=CN=CC=C5,pubchem_name
+Indomethacin,CC1=C(C2=C(N1C(=O)C3=CC=C(C=C3)Cl)C=CC(=C2)OC)CC(=O)O,pubchem_name
+Iprifavone,,pubchem_name
+Iproniazid,CC(C)NNC(=O)C1=CC=NC=C1,pubchem_name
+Isoproterenol hydrochloride,CC(C)NCC(C1=CC(=C(C=C1)O)O)O.Cl,pubchem_name
+Isosorbide dinitrate,C1C(C2C(O1)C(CO2)O[N+](=O)[O-])O[N+](=O)[O-],pubchem_name
+Isosorbide mononitrate,C1C(C2C(O1)C(CO2)O[N+](=O)[O-])O,pubchem_name
+Isradipine,CC1=C(C(C(=C(N1)C)C(=O)OC(C)C)C2=CC=CC3=NON=C32)C(=O)OC,pubchem_name
+Ketoprofen,CC(C1=CC(=CC=C1)C(=O)C2=CC=CC=C2)C(=O)O,pubchem_name
+L-694-247,,pubchem_name
+Lansoprazole,CC1=C(C=CN=C1CS(=O)C2=NC3=CC=CC=C3N2)OCC(F)(F)F,pubchem_name
+Lorazepam,C1=CC=C(C(=C1)C2=NC(C(=O)NC3=C2C=C(C=C3)Cl)O)Cl,pubchem_name
+MebeverineHydrochloride,,pubchem_name
+Mecillinam,CC1(C(N2C(S1)C(C2=O)N=CN3CCCCCC3)C(=O)O)C,pubchem_name
+Meloxicam,CC1=CN=C(S1)NC(=O)C2=C(C3=CC=CC=C3S(=O)(=O)N2C)O,pubchem_name
+Mestranol,CC12CCC3C(C1CCC2(C#C)O)CCC4=C3C=CC(=C4)OC,pubchem_name
+Midazolam,CC1=NC=C2N1C3=C(C=C(C=C3)Cl)C(=NC2)C4=CC=CC=C4F,pubchem_name
+Nadolol,CC(C)(C)NCC(COC1=CC=CC2=C1CC(C(C2)O)O)O,pubchem_name
+Nalbuphine hydrochloride,C1CC(C1)CN2CCC34C5C(CCC3(C2CC6=C4C(=C(C=C6)O)O5)O)O.Cl,pubchem_name
+Naltrexone hydrochloride,C1CC1CN2CCC34C5C(=O)CCC3(C2CC6=C4C(=C(C=C6)O)O5)O.Cl,pubchem_name
+Nefopam,CN1CCOC(C2=CC=CC=C2C1)C3=CC=CC=C3,pubchem_name
+Nialamide,C1=CC=C(C=C1)CNC(=O)CCNNC(=O)C2=CC=NC=C2,pubchem_name
+Nicotinyl alcohol tartrate,C1=CC(=CN=C1)CO.C(C(C(=O)O)O)(C(=O)O)O,pubchem_name
+Nifekalant,CN1C(=CC(=O)N(C1=O)C)NCCN(CCCC2=CC=C(C=C2)[N+](=O)[O-])CCO,pubchem_name
+Nimodipine,CC1=C(C(C(=C(N1)C)C(=O)OC(C)C)C2=CC(=CC=C2)[N+](=O)[O-])C(=O)OCCOC,pubchem_name
+Nitazoxanide,CC(=O)OC1=CC=CC=C1C(=O)NC2=NC=C(S2)[N+](=O)[O-],pubchem_name
+Oltipraz,CC1=C(SSC1=S)C2=NC=CN=C2,pubchem_name
+Pentoxifylline,CC(=O)CCCCN1C(=O)C2=C(N=CN2C)N(C1=O)C,pubchem_name
+Phenazopyridine,C1=CC=C(C=C1)N=NC2=C(N=C(C=C2)N)N,pubchem_name
+Phenoxybenzamine,CC(COC1=CC=CC=C1)N(CCCl)CC2=CC=CC=C2,pubchem_name
+Phenylpropanolamine,CC(C(C1=CC=CC=C1)O)N,pubchem_name
+Physostigmine,CC12CCN(C1N(C3=C2C=C(C=C3)OC(=O)NC)C)C,pubchem_name
+Piperacillin,CCN1CCN(C(=O)C1=O)C(=O)NC(C2=CC=CC=C2)C(=O)NC3C4N(C3=O)C(C(S4)(C)C)C(=O)O,pubchem_name
+Pirenzepine,CN1CCN(CC1)CC(=O)N2C3=CC=CC=C3C(=O)NC4=C2N=CC=C4,pubchem_name
+Piroxicam,CN1C(=C(C2=CC=CC=C2S1(=O)=O)O)C(=O)NC3=CC=CC=N3,pubchem_name
+Prednisone,CC12CC(=O)C3C(C1CCC2(C(=O)CO)O)CCC4=CC(=O)C=CC34C,pubchem_name
+Primidone,CCC1(C(=O)NCNC1=O)C2=CC=CC=C2,pubchem_name
+Proglumide,CCCN(CCC)C(=O)C(CCC(=O)O)NC(=O)C1=CC=CC=C1,pubchem_name
+Prothionamide,CCCC1=NC=CC(=C1)C(=S)N,pubchem_name
+Provadoline,,pubchem_name
+Pyrvinium pamoate,CC1=CC(=C(N1C2=CC=CC=C2)C)C=CC3=[N+](C4=C(C=C3)C=C(C=C4)N(C)C)C.CC1=CC(=C(N1C2=CC=CC=C2)C)C=CC3=[N+](C4=C(C=C3)C=C(C=C4)N(C)C)C.C1=CC=C2C(=C1)C=C(C(=C2CC3=C(C(=CC4=CC=CC=C43)C(=O)O)[O-])[O-])C(=O)O,pubchem_name
+Quinpirole,CCCN1CCCC2C1CC3=C(C2)NN=C3,pubchem_name
+Ramelteon,CCC(=O)NCCC1CCC2=C1C3=C(C=C2)OCC3,pubchem_name
+Ritanserin,CC1=C(C(=O)N2C=CSC2=N1)CCN3CCC(=C(C4=CC=C(C=C4)F)C5=CC=C(C=C5)F)CC3,pubchem_name
+Sodium phenylacetate,C1=CC=C(C=C1)CC(=O)[O-].[Na+],pubchem_name
+Sulfinpyrazone,C1=CC=C(C=C1)N2C(=O)C(C(=O)N2C3=CC=CC=C3)CCS(=O)C4=CC=CC=C4,pubchem_name
+TFMPP,C1CN(CCN1)C2=CC=CC(=C2)C(F)(F)F,pubchem_name
+Tamsulosin,CCOC1=CC=CC=C1OCCNC(C)CC2=CC(=C(C=C2)OC)S(=O)(=O)N,pubchem_name
+Taurine,C(CS(=O)(=O)O)N,pubchem_name
+Taurocholic acid,CC(CCC(=O)NCCS(=O)(=O)O)C1CCC2C1(C(CC3C2C(CC4C3(CCC(C4)O)C)O)O)C,pubchem_name
+Terbinafine,CC(C)(C)C#CC=CCN(C)CC1=CC=CC2=CC=CC=C21,pubchem_name
+Tetracycline,CC1(C2CC3C(C(=O)C(=C(C3(C(=O)C2=C(C4=C1C=CC=C4O)O)O)O)C(=O)N)N(C)C)O,pubchem_name
+Tobramycin,C1C(C(C(C(C1N)OC2C(C(C(C(O2)CO)O)N)O)O)OC3C(CC(C(O3)CN)O)N)N,pubchem_name
+Tolmetin,CC1=CC=C(C=C1)C(=O)C2=CC=C(N2C)CC(=O)O,pubchem_name
+Tolnaftate,CC1=CC(=CC=C1)N(C)C(=S)OC2=CC3=CC=CC=C3C=C2,pubchem_name
+Tranexamic acid,C1CC(CCC1CN)C(=O)O,pubchem_name
+Trichloromethiazide,C1=C2C(=CC(=C1Cl)S(=O)(=O)N)S(=O)(=O)NC(N2)C(Cl)Cl,pubchem_name
+Trimethoprim,COC1=CC(=CC(=C1OC)OC)CC2=CN=C(N=C2N)N,pubchem_name
+Troxipide,COC1=CC(=CC(=C1OC)OC)C(=O)NC2CCCNC2,pubchem_name
+Valproic Acid,CCCC(CCC)C(=O)O,pubchem_name
+Zaprinast,CCCOC1=CC=CC=C1C2=NC3=NNN=C3C(=O)N2,pubchem_name
+Zileuton,CC(C1=CC2=CC=CC=C2S1)N(C(=O)N)O,pubchem_name
